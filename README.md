@@ -11,17 +11,17 @@ Global food supply and security remain persistent challenges prioritised by the 
 
 ## Repository Contents
 west-coast-mariculture-suitability/
-├── data/
-│   ├── NOAA_Marine_Protected_Areas_Inventory_2023/NOAA_MPAI_2023.gdb      | GeoDatabase for the 2023 NOAA MPA Inventory
-│   ├── average_annual_sst_2008.tif                                        | Sea Surface Temperature Raster for 2008
-│   ├── average_annual_sst_2009.tif                                        | Sea Surface Temperature Raster for 2009
-│   ├── average_annual_sst_2010.tif                                        | Sea Surface Temperature Raster for 2010
-│   ├── average_annual_sst_2011.tif                                        | Sea Surface Temperature Raster for 2011
-│   ├── average_annual_sst_2012.tif                                        | Sea Surface Temperature Raster for 2012
-│   ├── data/depth.tif                                                     | Ocean Bathymetric Raster
-│   └── wc_regions_clean.shp                                               | Exclusive Economic Zone (EEZ) Shapefile
-├── mariculture-suitability.qmd                                            | Quarto analysis & narrative document
-└── README.md                                                              | Project information
+ - data/
+    - NOAA_Marine_Protected_Areas_Inventory_2023/NOAA_MPAI_2023.gdb      | GeoDatabase for the 2023 NOAA MPA Inventory
+    - average_annual_sst_2008.tif                                        | Sea Surface Temperature Raster for 2008
+    - average_annual_sst_2009.tif                                        | Sea Surface Temperature Raster for 2009
+    - average_annual_sst_2010.tif                                        | Sea Surface Temperature Raster for 2010
+    - average_annual_sst_2011.tif                                        | Sea Surface Temperature Raster for 2011
+    - average_annual_sst_2012.tif                                        | Sea Surface Temperature Raster for 2012
+    - data/depth.tif                                                     | Ocean Bathymetric Raster
+    - wc_regions_clean.shp                                               | Exclusive Economic Zone (EEZ) Shapefile
+ - mariculture-suitability.qmd                                           | Quarto analysis & narrative document
+ - README.md                                                             | Project information
 
 ## References
 1. Aquarium of the Pacific. (2026). Yellowtail (Seriola dorsalis). Online Learning Center. https://www.aquariumofpacific.org/onlinelearningcenter/species/california_yellowtail
