@@ -26,33 +26,53 @@ execute:
 ---
 
 ## Overview
-Understanding the potential for expanding US West Coast marine aquaculture (mariculture) requires balancing species' physiological requirements with marine protected areas (MPAs). This analysis identifies thermally and bathymetrically suitable mariculture environments across five Exclusive Economic Zone (EEZ) regions for four commercially important West Coast species, while excluding **Marine Protected Areas (MPAs)** that do not permit aquaculture.
+Global food supply and security remain persistent challenges prioritised by the United Nations Sustainable Development Goals (SDGs), particularly SDG 2 (Zero Hunger) and SDG 12 (Responsible Consumption and Production) (United Nations, 2015). Mariculture (marine aquaculture) has the potential to offer a more sustainable protein source than terrestrial livestock production to supply global demand (Hall et al., 2011), with projections suggesting it could satisfy global seafood demand using less than 0.015% of total ocean area (Gentry et al., 2017). At the same time, SDG 14 (Life Below Water) highlights the need for responsible stewardship of oceans and fisheries (United Nations, 2015). In the United States, realising the potential for sustainable expansion of Pacific Coast mariculture requires balancing species' physiological requirements with existing conservation areas. This analysis identifies thermally and bathymetrically suitable mariculture environments across five United States Exclusive Economic Zone (EEZ) regions for four commercially important West Coast species, while excluding Marine Protected Areas (MPAs) that do not permit mariculture. Using raster overlays and zonal statistics, this geospatial workflow quanitifies gross biophysically suitable habitat and net suitable mariculture area after accounting for strictly protected waters.
 
-## Species of Interest & Biophysical Requirements (VALUES ARBITRARY, NEED CORECTION AND CITATION)
-| Species | Common Name | Optimal SST (°C) | Depth Range (m) | Reference |
+## Terms
+**Exclusive Economic Zone (EEZ)**: Established by the 1982 United Nations Convention on the Law of the Sea, an EEZ is an area extending up to 200 nautical miles from a country's coast where a country has exclusive rights to management, conservation, and extraction. Effectively a country's maritime territory.
+
+**Marine Protected Area (MPA)**: A legal or management designation applied to a particular ocean or coastal area which describes the areas protection and appropriate uses. Protection levels range from strict no-take reserves to multiple use areas that allow for regulated fishing, aquaculture, or recreation.
+
+## Data
+
+1. [**Sea Surface Temperature (SST)**](https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php): Mean annual sea surface temperatures from 2008-2012, sourced from NOAA Coral Reef Watch (CRW) Daily Global 5 km raster layers to establish a baseline for SST across the U.S. Pacific Coast. 
+2. [**Bathymetry (Depth)**](https://www.gebco.net/data-products/gridded-bathymetry-data#area): Ocean depth across the U.S. Pacific Coast, sourced from the General Bathymetric Chart of the Oceans (GEBCO), which is global raster data for elevation/bathymetry of oceans.
+3. [**Exclusive Economic Zones (EEZs)**](https://www.marineregions.org/eez.php): Maritime jurisdictional boundaries, sourced from the Marine Regions Maritime Boundaries Geodatabase. Shapefiles for the 5 U.S. Pacific Coast sub-regions, which extend up to 200 nautical miles offshore.
+4. [**Marine Protected Areas (MPAs)**](https://marineprotectedareas.noaa.gov/dataanalysis/mpainventory/): Geospatial boundaries and legal protection levels for marine protected areas, sourced from the 2023 NOAA Marine Protecxted Areas Inventory. MPAs were filtered by legal protection level to exclude reserves where mariculture is prohibited.
+
+## Species of Interest & Biophysical Requirements
+These four target species are high-value shellfish and finfish suited to commercial mariculture along the Pacific Coast of the U.S. Depth ranges reflect practical operational limits for maricultural gear and/or divers rather than wild population depth distributions to account for diver harvesting of shellfish, intertidal and subtidal shellfish beds, and offshore net-pen finfish cages. Temperatures are established juvenile and/or adult grow out tolerable ranges.
+
+| Species | Common Name | Optimal Temperature (°C) | Depth Range (m) | References |
 | :--- | :--- | :---: | :---: | :--- |
-| *Magallana gigas* | **Giant Cupped Oyster** | 15 – 30 | 0 - 15 | [sealifebase.ca](https://www.sealifebase.ca/summary/Magallana-gigas.html) |
-| *Panopea generosa* | **Pacific Geoduck** | 8 – 18 | 0 - 20 | cite temp and depth for subtidal |
-| *Seriola dorsalis* | **California Yellowtail** | 15 – 25 | 0 - 30 | cite depth of pens and temp |
-| *Anoplopoma fimbria* | **Sablefish (Black Cod)** | 4 – 12 | 0 - 30 | cite depth of pens and temp |
+| *Crassostrea gigas* | **Pacific Oyster** | 11 – 34 | 0 - 40 | [UN FAO](https://www.fao.org/fishery/culturedspecies/crassostrea_gigas/en) [JTMD Smithsonian](https://invasions.si.edu/nemesis/jtmd/species_summary/crassostrea%20gigas) |
+| *Panopea generosa* | **Pacific Geoduck** | 7.5 – 19 | 2 - 17 | [Lancaster, 2017](https://www.aerinjacob.ca/uploads/1/0/5/5/10559030/lancaster__2017__recommendations_for_developing_shellfish_aquaculture_on_bc_central_coast.pdf) |
+| *Seriola dorsalis* | **California Yellowtail** | 15 – 24 | 20 - 200 | [Aquarium of the Pacific](https://www.aquariumofpacific.org/onlinelearningcenter/species/california_yellowtail) [Morro et al., 2022](https://onlinelibrary.wiley.com/doi/10.1111/raq.12625) [Gentry et al., 2017](https://www.researchgate.net/publication/319110152_Mapping_the_global_potential_for_marine_aquaculture) |
+| *Anoplopoma fimbria* | **Sablefish (Black Cod)** | 4 – 18 | 20 - 200 | [Goetz et al., 2021](https://onlinelibrary.wiley.com/doi/full/10.1111/jwas.12769) [Morro et al., 2022](https://onlinelibrary.wiley.com/doi/10.1111/raq.12625) [Gentry et al., 2017](https://www.researchgate.net/publication/319110152_Mapping_the_global_potential_for_marine_aquaculture) |
 
 ## Data Preparation & Spatial Processing
 All environmental rasters (2008–2012 mean Sea Surface Temperature and ocean bathymetry) and vector boundaries (West Coast EEZ regions and the 2023 NOAA MPA Inventory) are aligned to a common Coordinate Reference System (CRS), spatial extent, and grid resolution before running suitability calculations.
 
+1. **Thermal Baseline**: Annual SST rasters from 2008-2012 are averaged into a composite raster, then temperatures converted from Kelvin to Celcius. 
+2. **Bathymetric Alignment**: Depth raster is cropped to SST composite raster extent, cleaned of missing values, resampled to match the 5 km SST grid, and then masked above sea level to retain only marine cells. 
+3. **MPA Filtering & Rasterisation**: MPA polygons are projected to the SST raster CRS, filtered to exclude no-mariculture protection levels, then rasterised.
+4. **EEZ Cell Area**: EEZ polygons are rasterised by sub-region, then cell areas are calculated.
+
 ```{r setup-and-preparation}
+#| output: false
+
 # Loading packages
 library(tidyverse)
 library(sf)
 library(tmap)
 library(terra)
 library(knitr)
+library(cowplot)
 
-# Setting plot theme
+# Setting global plot theme
 theme_set(theme_bw())
 
-# Loading EEZ, Bathymetric, and SST spatial data
-eez <- sf::st_read('data/wc_regions_clean.shp', quiet = TRUE)
-
+# Reading in depth raster
 depth <- rast('data/depth.tif')
 
 sst <- rast(c(
@@ -62,48 +82,69 @@ sst <- rast(c(
   'data/average_annual_sst_2011.tif',
   'data/average_annual_sst_2012.tif'))
 
-# Converting to Mean SST in Celcius
+# Calculating 5-year mean SST and converting to Celcius
 sst_mean_c <- mean(sst, na.rm = TRUE) - 273.15
 
+# Loading EEZ shapefile, transforming CRS, vectorising
+eez <- sf::st_read('data/wc_regions_clean.shp', quiet = TRUE) |> 
+  mutate(rgn = as.character(rgn)) |> 
+  sf::st_transform(crs(sst_mean_c))
+eez_vector <- vect(eez)
+
+# Cropping, cleaning, resampling, and masking depth to marine cells
 depth_cropped <- crop(depth, sst_mean_c)
 depth_cropped[depth_cropped == 32767] <- NA # correcting any NA values
 bathymetry <- resample(depth_cropped, sst_mean_c, method = 'bilinear')
 bathymetry[bathymetry > 0] <- NA
+bathymetry <- mask(bathymetry, eez_vector)
 
 # Checking for raster geometry alignment
-stopifnot(compareGeom(sst_mean_c, bathymetry, lyrs = FALSE, stopOnError = FALSE), max(values(bathymetry), na.rm = TRUE) < 0)
+stopifnot(compareGeom(sst_mean_c, bathymetry, lyrs = FALSE, stopOnError = FALSE), max(values(bathymetry), na.rm = TRUE) <= 0)
 
-# Loading and filtering to protection levels prohibiting aquaculture, rasterising MPA inventory
+# Loading MPAs, reprojecting to SST CRS, cropping to EEZ extent
 mpa_vector <- vect('data/NOAA_Marine_Protected_Areas_Inventory_2023/NOAA_MPAI_2023.gdb', layer = 'NOAA_MPA_Inventory') |> 
   project(crs(sst_mean_c)) |> 
-  crop(ext(eez))
+  terra::crop(eez_vector)
 
-
-# MPA protection levels (121 strictly protected MPAs excluded, 172 multiple-use MPAs retained)
-table(mpa_vector$Prot_Lvl)
-
-stricter_protection_levels <- c('No Take', 'No Access', ' Zoned w/No Take Areas')
+# Filtering to protection levels prohibiting aquaculture
+stricter_protection_levels <- c('No Take', 'No Access', 'Zoned w/No Take Areas')
 mpa_stricter <- mpa_vector[mpa_vector$Prot_Lvl %in% stricter_protection_levels, ]
 
-mpa_raster <- rasterize(mpa_vector, sst_mean_c, field = 1, background = 0) # MPA = 1, else = 0
+# Rasterising protetced MPAs (1 = aquaculture prohibited)
+mpa_raster <- rasterize(mpa_stricter, sst_mean_c, field = 1, background = 0)
 
-# Computing EEZ grids and regional area
-eez_vector <- vect(eez)
-eez_raster <- rasterize(eez_vector, sst_mean_c, field = 'rgn')
+# Calculating cell areas, extracting total areas by EEZ polygon
 cell_size <- cellSize(sst_mean_c, unit = 'km')
+eez_raw <- terra::extract(cell_size, eez_vector, fun = 'sum', na.rm = TRUE)
+eez$total_eez_km2 <- as.numeric(eez_raw[, ncol(eez_raw)])
 
-eez_area_tot <- zonal(cell_size, eez_raster, fun = 'sum', na.rm = TRUE) |> 
-  rename(total_eez_km2 = area)
+# Loading US western states and transforming to EEZ CRS
+west_coast <- spData::us_states |> filter(NAME %in% c('Washington', 'Oregon', 'California', 'Nevada', 'Idaho')) |> 
+  sf::st_as_sf() |> 
+  sf::st_transform(sf::st_crs(eez))
+```
+
+### Pacific Coast MPAs by Protection Level & Analysis Treatment
+```{r}
+as.data.frame(table(protection_level = trimws(mpa_vector$Prot_Lvl))) |> 
+  mutate(
+    status = if_else(protection_level %in% c('No Take', 'No Access', 'Zoned w/No Take Areas'), 'Excluded (Prohibited)', 'Retained (Multiple-Use)')) |> 
+  arrange(status, desc(Freq)) |> 
+  kable(col.names = c('NOAA MPA Protection Level', 'MPA Count', 'Mariculture Treatment'), align = c('l', 'r', 'l'))
 ```
 
 ## Suitability Function for Multiple Species
+To evaluate the suitability of each target species systematically, the `suitable()` function has the following workflow:
 
-The `suitable()` function reclassifies bathymetric and temperature tolerances into binary suitability masks, removes cells intersecting MPAs, computes both raw area ($\text{km}^2$) and percentage of total EEZ area, and returns a `tmap` visualization and a summary table.
+1. **Binary Reclassification**: Assigning 1 to cells within the species' suitable temperature and depth tolerance windows and 0 to cells outside of them. Bathymetric values are negative below sea level, so min_depth and max_depth are evaluated between -max_depth and -min_depth.
+2. **Gross vs. Net Spatial Overlay**: Multiplying the reclassified depth and SST layers to isolate the gross biophysical suitability, then multiplying by (1 - mpa_raster) to remove MPAs prohibiting mariculture and to produce net suitable areas. 
+3. **Zonal Area Aggregation**: Masking the cell area raster by both suitability layers and summing the total area within each EEZ sub-region.
+4. **Map Visualisation**: Generating a standardised tmap panel map displaying net suitabe mariculture area by EEZ sub-region with the spatial footprint of suitable area cells.
 
 ```{r suitability-function}
 suitable <- function(min_temp_c, max_temp_c, min_depth_m, max_depth_m, species){
 
-  # Reclassify depth
+  # Reclassify depth, negative values below sea level
   bathymetry_matrix <- matrix(
     c(
       -min_depth_m, 9999, 0,
@@ -113,7 +154,7 @@ suitable <- function(min_temp_c, max_temp_c, min_depth_m, max_depth_m, species){
 
   bathymetry_reclass <- classify(bathymetry, bathymetry_matrix, include.lowest = TRUE, right = TRUE)
 
-  # Reclassify SST
+  # Reclassify SST (Celcius)
   sst_matrix <- matrix(
     c(
       -9999, min_temp_c, 0,
@@ -123,84 +164,193 @@ suitable <- function(min_temp_c, max_temp_c, min_depth_m, max_depth_m, species){
 
   sst_reclass <- classify(sst_mean_c, sst_matrix, include.lowest = TRUE, right = TRUE)
 
-  # Biophysical suitability (temp and depth), suitable = 1, unsuitable = 0
+  # Gross biophysical suitability (temp and depth), suitable = 1, unsuitable = 0
   gross_suitable <- bathymetry_reclass * sst_reclass
-  gross_area_raster <- mask(cell_size, gross_suitable, maskvalues = 0)
+  gross_area_raster <- cell_size * gross_suitable
 
-  # Biophysical Suitability, excluding MPAs (gross_suitable = 1 & mpa_raster = 0)
+  # Net biophysical Suitability, excluding MPAs (gross_suitable = 1 & mpa_raster = 0)
   net_suitable <- gross_suitable * (1 - mpa_raster)
-  net_area_raster <- mask(cell_size, net_suitable, maskvalues = 0)
+  net_area_raster <- cell_size * net_suitable
 
-  # Summarising by EEZ
-  gross_df <- zonal(gross_area_raster, eez_raster, fun = 'sum', na.rm = TRUE) |> 
-    rename(gross_km2 = area)
-  net_df <- zonal(net_area_raster, eez_raster, fun = 'sum', na.rm = TRUE) |> 
-    rename(net_km2 = area)
+  # Summarising gross and net suitable area by EEZ polygon
+  gross_raw <- terra::extract(gross_area_raster, eez_vector, fun = sum, na.rm = TRUE)
+  net_raw   <- terra::extract(net_area_raster,   eez_vector, fun = sum, na.rm = TRUE)
 
-  summary_df <- eez_area_tot |> 
-    left_join(gross_df, by = 'rgn') |> 
-    left_join(net_df, by = 'rgn') |> 
-    mutate(species = species, gross_km2 = replace_na(gross_km2, 0), net_km2 = replace_na(net_km2, 0), mpa_excluded_km2 = gross_km2 - net_km2, percent_eez_net = round((net_km2 / total_eez_km2) * 100, 2)) |> 
+  gross_values <- as.numeric(gross_raw[, ncol(gross_raw)])
+  net_values   <- as.numeric(net_raw[, ncol(net_raw)])
+
+  # Attaching results to EEZ, adding a contrast column
+  map_join <- eez |> 
+    mutate(species = species, gross_km2 = ifelse(is.na(gross_values), 0, gross_values), net_km2 = ifelse(is.na(net_values), 0, net_values), mpa_excluded_km2 = gross_km2 - net_km2,
+    percent_eez_net = round((net_km2 / total_eez_km2) * 100, 2), text_col = ifelse(net_km2 > (max(net_km2, na.rm = TRUE) * 0.6), 'white', 'black'), rgn_label = gsub(" ", "\n", rgn)) |> 
+    mutate()
+
+  # Creating summary table
+  summary_df <- map_join |> 
+    sf::st_drop_geometry() |> 
     arrange(desc(net_km2))
 
-  # Joining summary with EEZ polygons
-  map_join <- left_join(eez, summary_df, by = 'rgn')
-
-  # Making map (needs edits to make it look good)
-  plot <- tm_shape(map_join) + 
-    tm_basemap('Esri.WorldGrayCanvas') + 
-    tm_polygons(fill = 'net_km2', fill.scale = tm_scale_continuous(values = 'brewer.yl_gn_bu'), fill.legend = tm_legend(title = expression('Net Area (km'^2*')'), position = tm_pos_in('right', 'CENTER'), title.size = 0.7, text.size = 0.65, item.height = 0.5, item.width = 0.5, padding = c(0.1, 0.1, 0.1, 0.1))) +
+  # Building regional suitability map
+  plot <- tm_shape(map_join, bbox = st_bbox(c(xmin = -129, ymin = 30, xmax = -114, ymax = 49.5), crs = 4326)) + 
+    tm_polygons(fill = 'net_km2', fill.scale = tm_scale_continuous(values = 'brewer.yl_gn_bu', value.na = '#f7f7f7'), fill.legend = tm_legend(title = expression('Net Area (km'^2*')'), position = tm_pos_in('right', 'bottom'), title.size = 0.75, text.size = 0.65, frame = TRUE, bg.color = 'white', bg.alpha = 0.9)) +
+    tm_shape(west_coast) + 
+    tm_polygons(fill = '#e5e5e5', col = '#999999', lwd = 0.6) +
     tm_shape(mask(net_suitable, net_suitable, maskvalues = 0)) +
-    tm_raster(col.scale = tm_scale_categorical(values = '#d95f02'), col.legend = tm_legend_hide()) +
-    tm_title(str_wrap(species, width = 22), size = 0.85, position = tm_pos_in(pos.h = 0.95, pos.v = 0.75, just.h = 'right', just.v = 'center'), fontface = 'bold') +
-    tm_text(text = 'rgn', size = 0.55, fontface = 'bold') +
-    tm_scalebar(position = c('RIGHT', 'top'), text.size = 0.45) +
-    tm_compass(type = 'arrow', position = tm_pos_in('left', 'top'), size = 1.2)
+    tm_raster(col.scale = tm_scale_categorical(values = '#d95f02', labels = 'Suitable Area'), col.legend = tm_legend(title = '', position = tm_pos_in('right', 'bottom'), text.size = 0.65, frame = FALSE)) +
+    tm_shape(map_join) +
+    tm_text(text = 'rgn_label', size = 0.55, fontface = 'bold', col = 'text_col', col.scale = tm_scale_asis()) +
+    tm_title(str_wrap(species, width = 50), size = 0.95, fontface = 'bold') +
+    tm_layout(frame = TRUE, bg.color = '#f0f4f8', asp = 0.85, component.autoscale = FALSE)
 
   return(list(map = plot, summary = summary_df, raster = net_suitable))
 }
 ```
 
-## Regional Suitablility for Four Maricultured Species (ARBITRARY VALUES NEED TO EDIT)
+## Regional Suitablility for Four Maricultured Species
+Applying each target species' biophysical requirements across the aligned environmental rasters reveals latitudinal and bathymetric paterns of mariculture suitability along the U.S. Pacific Coast. 
+
+1. **Pacific Oyster (Crassostrea gigas)**: Has broad nearshore suitability driven by a wide thermal tolerance. Protected bays and shallow coastal shelves also drive suitability for this oyster in Washington, Central, and Southern California.
+2. **Pacific Geoduck (Panopea generosa)**: Has a localised nearshore suitability distribution due to the shallow intertidal waters needed to culture geoduck and harvest by diver. Suitable areas are concentrated in Washington, secondarily in Central California, where there are shallow shelves and bays. 
+3. **California Yellowtail (Seriola dorsalis)**: Has the strongest latitudinal restriction, requiring warmer water off the coast of Southern California in locations where offshore net-pens can be anchored. Yellowtail has no viable suitable mariculture area, according to this model, North of Southern California.
+4. **Sablefish (Anoplopoma fimbria)**: Has the largest spatial footprint for suitability along the Pacific Coast, as offshore net-pens can be anchored across the continental shelf, and sablefish tolerate cooler temperature waters of Washington and Oregon particularly. Suitability is more limited in California's warmer waters. 
 
 ```{r run-model}
+#| warning: false
+#| message: false
+#| fig-width: 10
+#| fig-height: 9
 # Running suitable function on the four species of interest
-oyster  <- suitable(15, 30, 0, 15, 'Giant Cupped Oyster (Magallana gigas)')
-geoduck <- suitable( 8, 18, 0, 20, 'Pacific Geoduck (Panopea generosa)')
-abalone <- suitable( 15, 25, 0, 30, 'California Yellowtail (Seriola dorsalis)')
-sable   <- suitable( 4, 12, 0, 30, 'Sablefish (Anoplopoma fimbria)')
+oyster  <- suitable(11, 34, 0, 40, 'Pacific Oyster (Crassostrea gigas)')
+geoduck <- suitable( 7.5, 19, 2, 17, 'Pacific Geoduck (Panopea generosa)')
+yellowtail <- suitable( 18, 24, 20, 200, 'California Yellowtail (Seriola dorsalis)')
+sable   <- suitable( 4, 18, 20, 200, 'Sablefish (Anoplopoma fimbria)')
 
-# Making comparison grid
-tmap_arrange(oyster$map, geoduck$map, abalone$map, sable$map, ncol = 2, nrow = 2)
+# Adding compass and scalebar to first panel
+oyster_map <- oyster$map +
+  tm_scalebar(position = c('left', 'bottom'), text.size = 0.5) +
+  tm_compass(type = 'arrow', position = tm_pos_in('left', 'top'), size = 1.2)
+
+# Converting each panel to a grid grob
+g1 <- tmap_grob(oyster_map, asp = 1.1)
+g2 <- tmap_grob(geoduck$map, asp = 1.1)
+g3 <- tmap_grob(yellowtail$map, asp = 1.1)
+g4 <- tmap_grob(sable$map, asp = 1.1)
+
+# Combining to a 2x2 grid
+map_grid <- plot_grid(g1, g2, g3, g4, ncol = 2, nrow = 2, align = 'hv')
+
+# Creating title banner
+title_banner <- ggdraw() +
+  draw_label('Thermally and Bathymetrically Suitable Mariculture Area (km²) Across U.S. Pacific Coast EEZ Sub-Regions', fontface = 'bold', size = 14, x = 0.5, hjust = 0.5)
+
+# Stacking title above grid
+plot_grid(title_banner, map_grid, ncol = 1, rel_heights = c(0.05, 1))
 ```
 
 ## Impacts of MPA Exclusion
+Comparing gross biophysical suitability (ocean environments meeting temperature and depth requirements for the organism) for mariculture with net available area (suitable area outside of strictly protected MPAs) reveals how marine conservation policy shapes the potential for maricultural growth on the U.S. Pacific Coast. Evaluating biophysical parameters alone vastly overestimates realistically suitable area, as areas that are suitable for mariculture are oftem prime natural habitats and may have a conservation designation. Separating available habitat from MPA exclusions tells a regional story.
 
-```{r mpa-impact-plot, fig.height=6}
+1. **Nearshore vs. Offshore**: Shallow-water bivales, like the Pacific Oyster and Pacific Geoduck, and the warm-water California Yellowtail experience strong reductions in suitable mariculture space from MPA exclusions, as MPA's are concentrated along coasts and island shelves. Whereas, Sablefish retain the majority of bross biophysical footprint, as suitable offshore continental shelf environments often extend beyond coastal MPAs.
+
+### Mapping Pacific Coast Marine Protected Areas
+U.S. Pacific Coast Marine Protected Areas are heavily concentrated in Washington and Central California, as well as around the California Channel Islands. Most of these sites encompass shallow nearshore or shelf environments managed under multiple-use designations that have the potential to permit some types of mariculture. While Southern California and the Channel Islands contain large MPAs, more strict no-take reserves that prohibit aquaculture are smaller coastal areas. Consequently, these stricter MPA exclusions reude the sutiable area for mariculture for three of these four target species—Pacific Oyster, Pacific Geoduck, and Sablefish—while California Yellowtail's offshore shelf suitable habitat remains unaffected.
+```{r mpa-map}
+#| warning: false
+#| message: false
+#| fig-width: 6.5
+#| fig-height: 8
+# Converting MPAs to sf, classifying exclusion status
+mpa_sf <- mpa_vector |> 
+  sf::st_as_sf() |> 
+  mutate(status = if_else(trimws(Prot_Lvl) %in% stricter_protection_levels, 'Excluded (Prohibited)', 'Retained (Multiple-Use)'))
+
+# Creating map of US Pacific Coast MPAs by mariculture exclusion status
+tm_shape(eez, bbox = st_bbox(c(xmin = -129, ymin = 30, xmax = -114, ymax = 49.5), crs = 4326)) +
+  tm_polygons(fill = '#d9eaf2', col = '#7fa8bd', lwd = 0.8) +
+  tm_shape(west_coast) +
+  tm_polygons(fill = '#e5e5e5', col = '#999999', lwd = 0.6) +
+  tm_shape(mpa_sf) +
+  tm_polygons(fill = 'status', col = NA, fill.scale = tm_scale_categorical(values = c('Excluded (Prohibited)' = '#e34a33', 'Retained (Multiple-Use)' = '#2b8cbe')), fill.legend = tm_legend(title = 'MPA Status', position = tm_pos_in('left', 'bottom'), bg.color = 'white', bg.alpha = 0.9, title.size = 0.85, text.size = 0.75, frame = TRUE)) +
+  tm_shape(eez) +
+  tm_text(text = 'rgn', size = 0.65, fontface = 'bold') +
+  tm_scalebar(position = tm_pos_in('right', 'bottom'), text.size = 0.55) +
+  tm_compass(type = 'arrow', position = tm_pos_in('left', 'top'), size = 1.2) +
+  tm_title('U.S. Pacific Coast Marine Protected Areas (MPAs, 2023)', position = tm_pos_out('center', 'top'), size = 0.95, fontface = 'bold', bg.color = 'white', bg.alpha = 0.9) +
+  tm_layout(frame = TRUE, bg.color = '#f0f4f8')
+```
+
+### Comparing Suitable Area Between Species & Regions After MPA Exclusions
+Evaluating biophysical  tolerances alone can 
+```{r mpa-impact-plot}
+#| fig-height: 6
+#| warning: false
+#| message: false
 # Plotting suitable areas before and after MPA exclusion
-results <- bind_rows(oyster$summary, geoduck$summary, abalone$summary, sable$summary)
+results <- bind_rows(oyster$summary, geoduck$summary, yellowtail$summary, sable$summary)
 
 results |> 
-  pivot_longer(cols = c(net_km2, mpa_excluded_km2), names_to = 'status', values_to = 'area_km2') |> 
-  mutate(status = recode(status, net_km2 = 'Available (Outside MPAs)', mpa_excluded_km2 = 'Excluded (Inside MPAs)')) |> 
-  ggplot(aes(x = reorder(rgn, area_km2), y = area_km2, fill = status)) +
+  pivot_longer(cols = c(net_km2, mpa_excluded_km2), names_to = 'status', values_to = 'suitable_km2') |> 
+  mutate(status = recode(status, net_km2 = 'Available (Outside MPAs)', mpa_excluded_km2 = 'Excluded (Inside MPAs)'), rgn = factor(rgn, levels = c('Southern California', 'Central California', 'Northern California', 'Oregon', 'Washington'))) |> 
+  ggplot(aes(x = rgn, y = suitable_km2, fill = status)) +
   geom_col() +
   coord_flip() +
   facet_wrap(~ species, scales = 'free_x') +
+  scale_y_continuous(labels = scales::comma) +
   scale_fill_manual(values = c('Available (Outside MPAs)' = '#2b8cbe', 'Excluded (Inside MPAs)' = '#e34a33')) +
   labs(title = 'Gross vs. Net Suitable Mariculture Area After MPA Exclusions', subtitle = 'US West Coast EEZ Regions (2023 NOAA MPA Inventory)', x = NULL, y = expression('Area (km'^2*')'), fill = 'Regulatory Status') +
-  theme(legend.position = 'bottom')
+  theme(legend.position = 'bottom', strip.background = element_rect(fill = '#f0f4f8'), strip.text = element_text(face = 'bold'))
 ```
 
-## Ranked Regional Summary
-
+## Regional Summary of Mariculture Suitability
+To translate spatial outputs into usable metrics, this summary table reports gross biophysically suitable area, MPA-excluded area, net available area (after MPA exclusions), and percent of total EEZ area suitable for mariculture for each target species within each EEZ sub-region. Because Pacific Coast EEZ sub-regions vary in size, using percentages alongside raw suitable area allows for inter-sub-regional suitability comparisons, and prevents larger sub-regions from obscuring potential in smaller ones.
 ```{r summary-table}
 # Generating a summary table of suitable area before and after MPA exclusion for each species in each EEZ region
 results |> 
+  mutate(rgn = factor(rgn, levels = c('Washington', 'Oregon', 'Northern California', 'Central California', 'Southern California'))) |> 
+  arrange(species, rgn) |> 
   select(Species = species, 'EEZ Region' = rgn, 'Gross Suitable (km²)' = gross_km2, 'Excluded by MPAs (km²)' = mpa_excluded_km2, 'Net Available (km²)' = net_km2, '% of EEZ' = percent_eez_net) |> 
   mutate(across(where(is.numeric), ~ round(.x, 1))) |> 
-  kable()
+  kable(align = c('l', 'l', 'r', 'r', 'r', 'r'), format.args = list(big.mark = ','))
 ```
 
-## Discussion 
-Determining feasable locations for siting mariculture projects requires balancing biophysical constraints of the animals with the physical and legal constrains of marine protected areas, among others. With known temperature and depth requirements for each species and the type of aquaculture they are suited to (pen-raised, beds, etc.), maps can be made for suitable areas for the animals. However, there are many human dimensions to mariculture, MPA restrictions being significant. The NOAA MPA Inventory classifies sites by legal protection tier (Prot_Lvl) rather than activity-specific aquaculture rules, therefore No Take, No Impact, No Access, and Zoned w/No Take Areas sites were excluded as possible sites for development, where resource extraction and seafloor/water-column alterations are prohibited.
+## Discussion
+### Regional Mariculture Siting Potential
+Determining feasable locations for siting mariculture projects along the U.S. Pacific Coast requires balancing biophysical constraints of the animals with the physical constrains of aquaculture gear and the legal boundaries of Marine Protected Areas. This spatial analysis shows latitudinal and bathymetric trends across the 5 EEZ sub-regions.
+
+1. **Offshore Finfish Capacity**: Sablefish (Anoplopoma fimbria) has the largest total suitable area for net-pen mariculture across Washington, Oregon, and California. They retain the highest percentage of EEZ waters and retain the majority of the biophysically suitable habitat outside of strict MPAs.
+2. **Nearshore Shellfish Protential**:  Pacific Oyster (Crassostrea gigas) and Pacific Geoduck (Panopea generosa) have smaller suitable area footprints due to their shallow coastal requirements, with Washington, Central, and Southern California hosting the largest concentrations of suitable mariculture habitats.
+3. **Subtropical Finfish Capacity**: California Yellowtail (Seriola dorsalis) has 100% of its projected suitable area in the Southern California EEZ sub-region, driven by temperature requirements. The suitable offshore shelf habitat in Southern California did not overlap with exclusions of strict MPAs. 
+
+After accounting for strict MPA aquaculture restrictions, large ocean areas within the U.S. EEZ remain suitable for mariculture.
+
+### Limitations & Caveats
+In additon to biophysical suitability, human and regulatory dimensions also govern suitability for mariculture. A major regulatory caveat of this analysis is the use of 2023 NOAA MPA Inventory protection levels to filter which MPAs would permit aquaculture, rather than selecting MPAs to include based on aquaculture-specific regulations. By excluding No Take, No Access, and Zoned w/No Take Areas, areas where resource extraction and seafloor/water column alterations are not permitted were omitted as suitable sites. Multiple-use MPAs establish site-specific regulations and could differ in ability to permit aquaculture development. Some other specific limitations would warrant consideration and addition to this siting workflow.
+
+1. **5 km Resolution & Narrow Coastal MPAs**: Rasterising MPA polygons onto a 5 km grid could underrepresent small or narrow nearshore strict MPAs. In the case of Southern California, the small and nearshore MPAs might not reduce the suitable area for some species, namely California Yellowtail, when they should.
+2. **Thermal Means**: Using a 5-year mean annual SST baseline smoothes seasonal and daily variation in temperature, reducing the effect of extremes, which could significantly effect areas where the thermal tolerances of target species would be exceeded and cloud areas that would cause physiological thermal stress.
+3. **Other Maritime Uses**: The oceans within EEZs are used for a varitey of human activities. This includes maritime activites like shipping, military, commercial fishing, drilling, offshore energy, transportation, and recreation, as well as land uses like industrial agriculture or logging. These uses effect the areas where mariculture could be sited, as to maintain shipping lanes, oil and gas extraction activities, ferries, active harbours, and poor water quality from industrial land use runoff, etc. 
+
+### Conclusion
+In order to transition from general regional suitability to more site-specific planning, future spatial analyses could benefit from a few considerations.
+
+1. **Ocean Use Conflicts**: Overlaying alternate use data could illuminate some keep rubbing points. Incorporating shipping lanes, military activities, submarine ports, commercial fishing zones, and offshore energy projects could allow for finer scale understanding of where unencumbered aquaculture could be established. 
+2. **Dynamic Climate & Oceanographic Data**: Integrating additional dynamic layers to the analysis could further tighten the analysis; seasonal SST metrics, warming projections, dissolved oxygen, nutrients, and benthic substrate (for benthic invertebrates) would also allow for more site-specific planning.
+3. **Operational Feasability**: Accounting for wave action, tides, currents, distance to harbour/port infrastructure, and aquaculture supply-chains could render some sites more preferred than others for maricultural development.
+
+Integration of organismal and aquacultural biophysical requirements with regulatory boundaries demonstrates the significant capacity of the U.S. Pacific Coast EEZ to support shelfish and finfish mariculture alongside marine conservation, when site selection accounts for permitting rules, reserve boundaries, and ever-changing ocean conditions.
+
+## References
+
+1. Aquarium of the Pacific. (2026). Yellowtail (Seriola dorsalis). Online Learning Center. https://www.aquariumofpacific.org/onlinelearningcenter/species/california_yellowtail
+2. Flanders Marine Institute. (2023). Maritime Boundaries Geodatabase: Maritime Boundaries and Exclusive Economic Zones (200NM) (Version 12) [Data set]. Marine Regions. https://www.marineregions.org/
+3. Fofonoff, P. W., Ruiz, G. M., Steves, B., Simkanin, C., & Carlton, J. T. (2018). Crassostrea gigas. National Exotic Marine and Estuarine Species Information System (NEMESIS). Smithsonian Environmental Research Center. https://invasions.si.edu/nemesis/jtmd/species_summary/crassostrea%20gigas
+4. Food and Agriculture Organization of the United Nations (FAO). (2024). Cultured aquatic species information programme: Crassostrea gigas (Thunberg, 1793). Fisheries and Aquaculture Division. https://www.fao.org/fishery/culturedspecies/crassostrea_gigas/en
+5. GEBCO Compilation Group. (2023). GEBCO gridded bathymetry data [Data set]. General Bathymetric Chart of the Oceans. https://www.gebco.net/
+6. Gentry, R. R., Froehlich, H. E., Grimm, D., Kareiva, P., Parke, M., Rust, M., Gaines, S. D., & Halpern, B. S. (2017). Mapping the global potential for marine aquaculture. Nature Ecology & Evolution, 1(9), 1317–1324. https://doi.org/10.1038/s41559-017-0257-9
+7. Goetz, F. W., Anulacion, B. F., Arkoosh, M. R., Cook, M. A., Dickhoff, W. W., Dietrich, J. P., Fairgrieve, W. T., Hayman, E. S., Hicks, M. B., Jensen, C., Lee, J. S. F., Luckenbach, J. A., Massee, K. C., Middleton, M. A., O’Neill, S. M., Rhodes, L. D., Rickard, J. P., Rust, M. B., & Ylitalo, G. M. (2021). Status of sablefish, Anoplopoma fimbria, aquaculture. Journal of the World Aquaculture Society, 52(3), 607–646. https://doi.org/10.1111/jwas.12769
+8. Hall, S. J., Delaporte, A., Phillips, M. J., Beveridge, M., & O’Keefe, M. (2011). Blue frontiers: Managing the environmental costs of aquaculture. The WorldFish Center.
+9. Lancaster, D. (2017). Developing scallop and geoduck aquaculture on British Columbia’s Central Coast: Recommendations from experts. University of Victoria & Central Coast Indigenous Resource Alliance.
+10. Liu, G., Heron, S. F., Eakin, C. M., De La Cour, J. L., Geiger, E. F., Tirak, K. V., Skirving, W. J., & Strong, A. E. (2018). NOAA Coral Reef Watch (CRW) Daily Global 5-km (0.05 degree) Satellite Coral Bleaching Heat Stress Monitoring Product Suite (Version 3.1) [Data set]. NOAA National Centers for Environmental Information. https://doi.org/10.25921/6jgr-pt28
+11. Morro, B., Davidson, K., Adams, T. P., Falconer, L., Holloway, M., Dale, A., Aleynik, D., Thies, P. R., Khalid, F., Hardwick, J., Smith, H., Gillibrand, P. A., & Rey‐Planellas, S. (2022). Offshore aquaculture of finfish: Big expectations at sea. Reviews in Aquaculture, 14(2), 791–815. https://doi.org/10.1111/raq.12625
+12. NOAA Office of National Marine Sanctuaries. (2023). NOAA Marine Protected Areas Inventory [Data set]. National Oceanic and Atmospheric Administration. https://marineprotectedareas.noaa.gov/dataanalysis/mpainventory/
+13. United Nations. (2015). Transforming our world: The 2030 agenda for sustainable development (Resolution No. A/RES/70/1).
