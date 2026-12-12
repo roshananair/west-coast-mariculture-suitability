@@ -24,9 +24,13 @@ execute:
   warning: false
   message: false
 ---
+**Author**: [Roshan Andres Nair](https://github.com/roshananair)
+
+**[MEDS Portfolio](https://roshananair.github.io/posts.html)**
+
 
 ## Overview
-Global food supply and security remain persistent challenges prioritised by the United Nations Sustainable Development Goals (SDGs), particularly SDG 2 (Zero Hunger) and SDG 12 (Responsible Consumption and Production) (United Nations, 2015). Mariculture (marine aquaculture) has the potential to offer a more sustainable protein source than terrestrial livestock production to supply global demand (Hall et al., 2011), with projections suggesting it could satisfy global seafood demand using less than 0.015% of total ocean area (Gentry et al., 2017). At the same time, SDG 14 (Life Below Water) highlights the need for responsible stewardship of oceans and fisheries (United Nations, 2015). In the United States, realising the potential for sustainable expansion of Pacific Coast mariculture requires balancing species' physiological requirements with existing conservation areas. This analysis identifies thermally and bathymetrically suitable mariculture environments across five United States Exclusive Economic Zone (EEZ) regions for four commercially important West Coast species, while excluding Marine Protected Areas (MPAs) that do not permit mariculture. Using raster overlays and zonal statistics, this geospatial workflow quanitifies gross biophysically suitable habitat and net suitable mariculture area after accounting for strictly protected waters.
+Global food supply and security remain persistent challenges prioritised by the United Nations Sustainable Development Goals (SDGs), particularly SDG 2 (Zero Hunger) and SDG 12 (Responsible Consumption and Production) (United Nations, 2015). Mariculture (marine aquaculture) has the potential to offer a more sustainable protein source than terrestrial livestock production to supply global demand (Hall et al., 2011), with projections suggesting it could satisfy global seafood demand using less than 0.015% of total ocean area (Gentry et al., 2017). At the same time, SDG 14 (Life Below Water) highlights the need for responsible stewardship of oceans and fisheries (United Nations, 2015). In the United States, realising the potential for sustainable expansion of Pacific Coast mariculture requires balancing species' physiological requirements with existing conservation areas. This analysis identifies thermally and bathymetrically suitable mariculture environments across five United States Exclusive Economic Zone (EEZ) sub-regions for four commercially important West Coast species, while excluding Marine Protected Areas (MPAs) that do not permit mariculture. Using raster overlays and zonal statistics, this geospatial workflow quanitifies gross biophysically suitable habitat and net suitable mariculture area after accounting for strictly protected waters.
 
 ## Terms
 **Exclusive Economic Zone (EEZ)**: Established by the 1982 United Nations Convention on the Law of the Sea, an EEZ is an area extending up to 200 nautical miles from a country's coast where a country has exclusive rights to management, conservation, and extraction. Effectively a country's maritime territory.
@@ -110,7 +114,7 @@ mpa_vector <- vect('data/NOAA_Marine_Protected_Areas_Inventory_2023/NOAA_MPAI_20
 stricter_protection_levels <- c('No Take', 'No Access', 'Zoned w/No Take Areas')
 mpa_stricter <- mpa_vector[mpa_vector$Prot_Lvl %in% stricter_protection_levels, ]
 
-# Rasterising protetced MPAs (1 = aquaculture prohibited)
+# Rasterising protected MPAs (1 = aquaculture prohibited)
 mpa_raster <- rasterize(mpa_stricter, sst_mean_c, field = 1, background = 0)
 
 # Calculating cell areas, extracting total areas by EEZ polygon
@@ -134,7 +138,7 @@ as.data.frame(table(protection_level = trimws(mpa_vector$Prot_Lvl))) |>
 ```
 
 ## Suitability Function for Multiple Species
-To evaluate the suitability of each target species systematically, the `suitable()` function has the following workflow:
+To evaluate the suitability of each target species systematically, the suitable() function has the following workflow:
 
 1. **Binary Reclassification**: Assigning 1 to cells within the species' suitable temperature and depth tolerance windows and 0 to cells outside of them. Bathymetric values are negative below sea level, so min_depth and max_depth are evaluated between -max_depth and -min_depth.
 2. **Gross vs. Net Spatial Overlay**: Multiplying the reclassified depth and SST layers to isolate the gross biophysical suitability, then multiplying by (1 - mpa_raster) to remove MPAs prohibiting mariculture and to produce net suitable areas. 
@@ -144,7 +148,7 @@ To evaluate the suitability of each target species systematically, the `suitable
 ```{r suitability-function}
 suitable <- function(min_temp_c, max_temp_c, min_depth_m, max_depth_m, species){
 
-  # Reclassify depth, negative values below sea level
+  # Reclassifying depth, negative values below sea level
   bathymetry_matrix <- matrix(
     c(
       -min_depth_m, 9999, 0,
@@ -154,7 +158,7 @@ suitable <- function(min_temp_c, max_temp_c, min_depth_m, max_depth_m, species){
 
   bathymetry_reclass <- classify(bathymetry, bathymetry_matrix, include.lowest = TRUE, right = TRUE)
 
-  # Reclassify SST (Celcius)
+  # Reclassifying SST (Celcius)
   sst_matrix <- matrix(
     c(
       -9999, min_temp_c, 0,
@@ -210,7 +214,7 @@ suitable <- function(min_temp_c, max_temp_c, min_depth_m, max_depth_m, species){
 Applying each target species' biophysical requirements across the aligned environmental rasters reveals latitudinal and bathymetric paterns of mariculture suitability along the U.S. Pacific Coast. 
 
 1. **Pacific Oyster (Crassostrea gigas)**: Has broad nearshore suitability driven by a wide thermal tolerance. Protected bays and shallow coastal shelves also drive suitability for this oyster in Washington, Central, and Southern California.
-2. **Pacific Geoduck (Panopea generosa)**: Has a localised nearshore suitability distribution due to the shallow intertidal waters needed to culture geoduck and harvest by diver. Suitable areas are concentrated in Washington, secondarily in Central California, where there are shallow shelves and bays. 
+2. **Pacific Geoduck (Panopea generosa)**: Has a localised nearshore suitability distribution due to the shallow intertidal waters needed to culture geoduck and harvest by diver. Suitable areas are concentrated in Washington, and secondarily in Central California, where there are shallow shelves and bays. 
 3. **California Yellowtail (Seriola dorsalis)**: Has the strongest latitudinal restriction, requiring warmer water off the coast of Southern California in locations where offshore net-pens can be anchored. Yellowtail has no viable suitable mariculture area, according to this model, North of Southern California.
 4. **Sablefish (Anoplopoma fimbria)**: Has the largest spatial footprint for suitability along the Pacific Coast, as offshore net-pens can be anchored across the continental shelf, and sablefish tolerate cooler temperature waters of Washington and Oregon particularly. Suitability is more limited in California's warmer waters. 
 
@@ -250,10 +254,10 @@ plot_grid(title_banner, map_grid, ncol = 1, rel_heights = c(0.05, 1))
 ## Impacts of MPA Exclusion
 Comparing gross biophysical suitability (ocean environments meeting temperature and depth requirements for the organism) for mariculture with net available area (suitable area outside of strictly protected MPAs) reveals how marine conservation policy shapes the potential for maricultural growth on the U.S. Pacific Coast. Evaluating biophysical parameters alone vastly overestimates realistically suitable area, as areas that are suitable for mariculture are oftem prime natural habitats and may have a conservation designation. Separating available habitat from MPA exclusions tells a regional story.
 
-1. **Nearshore vs. Offshore**: Shallow-water bivales, like the Pacific Oyster and Pacific Geoduck, and the warm-water California Yellowtail experience strong reductions in suitable mariculture space from MPA exclusions, as MPA's are concentrated along coasts and island shelves. Whereas, Sablefish retain the majority of bross biophysical footprint, as suitable offshore continental shelf environments often extend beyond coastal MPAs.
+**Nearshore vs. Offshore**: Shallow-water bivales, like the Pacific Oyster and Pacific Geoduck, and the warm-water California Yellowtail experience strong reductions in suitable mariculture space from MPA exclusions, as MPA's are concentrated along coasts and island shelves. Whereas, Sablefish retain the majority of bross biophysical footprint, as suitable offshore continental shelf environments often extend beyond coastal MPAs.
 
 ### Mapping Pacific Coast Marine Protected Areas
-U.S. Pacific Coast Marine Protected Areas are heavily concentrated in Washington and Central California, as well as around the California Channel Islands. Most of these sites encompass shallow nearshore or shelf environments managed under multiple-use designations that have the potential to permit some types of mariculture. While Southern California and the Channel Islands contain large MPAs, more strict no-take reserves that prohibit aquaculture are smaller coastal areas. Consequently, these stricter MPA exclusions reude the sutiable area for mariculture for three of these four target species—Pacific Oyster, Pacific Geoduck, and Sablefish—while California Yellowtail's offshore shelf suitable habitat remains unaffected.
+U.S. Pacific Coast Marine Protected Areas are heavily concentrated in Washington and Central California, as well as around the California Channel Islands. Most of these sites encompass shallow nearshore or shelf environments managed under multiple-use designations that have the potential to permit some types of mariculture. While Southern California and the Channel Islands contain large MPAs, more strict no-take reserves that prohibit aquaculture are smaller coastal areas. Consequently, these stricter MPA exclusions reduce the sutiable area for mariculture for three of these four target species—Pacific Oyster, Pacific Geoduck, and Sablefish—while California Yellowtail's offshore shelf suitable habitat remains unaffected.
 ```{r mpa-map}
 #| warning: false
 #| message: false
@@ -280,7 +284,6 @@ tm_shape(eez, bbox = st_bbox(c(xmin = -129, ymin = 30, xmax = -114, ymax = 49.5)
 ```
 
 ### Comparing Suitable Area Between Species & Regions After MPA Exclusions
-Evaluating biophysical  tolerances alone can 
 ```{r mpa-impact-plot}
 #| fig-height: 6
 #| warning: false
@@ -328,7 +331,7 @@ In additon to biophysical suitability, human and regulatory dimensions also gove
 
 1. **5 km Resolution & Narrow Coastal MPAs**: Rasterising MPA polygons onto a 5 km grid could underrepresent small or narrow nearshore strict MPAs. In the case of Southern California, the small and nearshore MPAs might not reduce the suitable area for some species, namely California Yellowtail, when they should.
 2. **Thermal Means**: Using a 5-year mean annual SST baseline smoothes seasonal and daily variation in temperature, reducing the effect of extremes, which could significantly effect areas where the thermal tolerances of target species would be exceeded and cloud areas that would cause physiological thermal stress.
-3. **Other Maritime Uses**: The oceans within EEZs are used for a varitey of human activities. This includes maritime activites like shipping, military, commercial fishing, drilling, offshore energy, transportation, and recreation, as well as land uses like industrial agriculture or logging. These uses effect the areas where mariculture could be sited, as to maintain shipping lanes, oil and gas extraction activities, ferries, active harbours, and poor water quality from industrial land use runoff, etc. 
+3. **Other Maritime Uses**: The oceans within EEZs are used for a varitey of human activities. This includes maritime activites like shipping, military, commercial fishing, drilling, offshore energy, transportation, and recreation, as well as land uses like industrial agriculture or logging. These uses effect the areas where mariculture could be sited, as to maintain shipping lanes, oil and gas extraction activities, ferries, active harbours, and steer clear of poor water quality from industrial land use runoff, etc. 
 
 ### Conclusion
 In order to transition from general regional suitability to more site-specific planning, future spatial analyses could benefit from a few considerations.
